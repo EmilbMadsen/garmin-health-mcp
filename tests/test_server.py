@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from garmin_health_mcp import server as srv
 
 from .conftest import Harness, Scripted
+from .permissions import assert_private
 
 ISO = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$")
 
@@ -265,7 +266,8 @@ async def test_fit_file_is_downloaded_once_and_cached(with_run: Harness, tmp_pat
     await srv.get_activity_summary_stats(1001)
     assert _downloads(with_run) == 1
     cached = tmp_path / "state" / "fit" / "1001.fit"
-    assert cached.exists() and cached.stat().st_mode & 0o077 == 0
+    assert cached.exists()
+    assert_private(cached)
 
 
 async def test_laps_tool(with_run: Harness) -> None:

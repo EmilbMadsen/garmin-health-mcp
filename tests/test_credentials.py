@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,8 @@ from garmin_health_mcp.credentials import (
     load_api_key,
     state_dir,
 )
+
+from .permissions import assert_private
 
 
 @pytest.fixture
@@ -62,11 +65,15 @@ def test_world_readable_key_file_warns_without_leaking(
     key_file.chmod(0o644)
     with caplog.at_level(logging.WARNING):
         assert load_api_key({KEY_FILE_ENV_VAR: str(key_file)}) == "super-secret-key"
-    assert "chmod 600" in caplog.text
+    if os.name == "nt":
+        # Windows chmod only toggles the read-only attribute.
+        assert "chmod 600" not in caplog.text
+    else:
+        assert "chmod 600" in caplog.text
     assert "super-secret-key" not in caplog.text
 
 
 def test_state_dir_is_private(tmp_path: Path) -> None:
     path = state_dir({STATE_DIR_ENV_VAR: str(tmp_path / "state")})
     assert path.is_dir()
-    assert path.stat().st_mode & 0o777 == 0o700
+    assert_private(path)
