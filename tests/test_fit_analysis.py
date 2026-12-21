@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import stat
 from pathlib import Path
 
 import pytest
@@ -11,6 +10,7 @@ import pytest
 from garmin_health_mcp import fit_analysis as fit
 
 from .fit_factory import PAUSE_SECONDS, synthetic_run, synthetic_strength, zipped
+from .permissions import assert_private
 
 
 @pytest.fixture(scope="module")
@@ -37,8 +37,8 @@ def test_cache_is_private(tmp_path: Path) -> None:
     assert cache.get(1) is None
     cache.put(1, b"abc")
     assert cache.get(1) == b"abc"
-    assert stat.S_IMODE(cache.path(1).stat().st_mode) == 0o600
-    assert stat.S_IMODE((tmp_path / "fit").stat().st_mode) == 0o700
+    assert_private(cache.path(1))
+    assert_private(tmp_path / "fit")
 
 
 def test_pace() -> None:

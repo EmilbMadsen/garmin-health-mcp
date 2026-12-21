@@ -23,6 +23,7 @@ dependencies = [
     "keyring>=25.7.0",
     "mcp>=2.3.0",
     "mcp-owner-auth>=0.1.1",
+    "tzdata>=2025.2 ; sys_platform == 'win32'",
 ]
 
 [project.urls]
@@ -43,6 +44,7 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "pywin32>=312 ; sys_platform == 'win32'",
     "ruff>=0.17.5",
     "types-requests",
 ]

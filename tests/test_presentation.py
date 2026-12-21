@@ -20,6 +20,12 @@ def test_timestamp_formats_become_local_iso() -> None:
     assert p.to_local_iso(42, CPH) == 42
 
 
+def test_eastern_time_across_seasons(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(p.TZ_ENV_VAR, "America/Toronto")
+    assert p.to_local_iso("2024-01-15T06:30:00.0") == "2024-01-15T01:30:00-05:00"
+    assert p.to_local_iso("2024-07-01T06:30:00.0") == "2024-07-01T02:30:00-04:00"
+
+
 def test_summer_time_offset() -> None:
     assert p.to_local_iso("2024-07-01T10:00:00.0", CPH) == "2024-07-01T12:00:00+02:00"
 
